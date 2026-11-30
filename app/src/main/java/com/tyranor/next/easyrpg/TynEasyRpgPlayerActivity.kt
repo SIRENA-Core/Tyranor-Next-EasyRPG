@@ -1,6 +1,7 @@
 package com.tyranor.next.easyrpg
 
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.os.Environment
 import android.os.Process
@@ -11,13 +12,14 @@ import java.io.File
 
 /**
  * Host subclass of upstream [EasyRpgPlayerActivity] running in `:game`.
- * Provides direct filesystem RTP lookup, tracks the active game lock, and reclaims
- * SDL3 / EasyRPG C++ process-wide state when the game exits.
+ * Enforces landscape orientation, provides direct filesystem RTP lookup, tracks the active
+ * game lock, and reclaims SDL3 / EasyRPG C++ process-wide state when the game exits.
  */
 class TynEasyRpgPlayerActivity : EasyRpgPlayerActivity() {
     private var activeGameDir: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         val gameDir = extractGameDir(intent)
         val gameTitle = intent.getStringExtra(EasyRpgHostContract.EXTRA_TITLE)?.trim()
             ?.takeIf { it.isNotEmpty() }
@@ -33,6 +35,10 @@ class TynEasyRpgPlayerActivity : EasyRpgPlayerActivity() {
         if (!gameTitle.isNullOrBlank()) {
             title = gameTitle
         }
+    }
+
+    override fun setOrientationBis(w: Int, h: Int, resizable: Boolean, hint: String) {
+        // Keep landscape orientation locked; prevent SDL resize/hint callbacks from reverting to portrait.
     }
 
     override fun onNewIntent(intent: Intent) {

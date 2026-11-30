@@ -43,8 +43,11 @@
 
     <application
         android:allowBackup="false"
+        android:appCategory="game"
         android:enableOnBackInvokedCallback="true"
+        android:hardwareAccelerated="true"
         android:icon="@drawable/ic_launcher"
+        android:isGame="true"
         android:label="@string/tyn_easyrpg_app_name"
         android:requestLegacyExternalStorage="true"
         android:theme="@style/AppTheme">
@@ -82,8 +85,14 @@
             android:launchMode="singleTask"
             android:preferMinimalPostProcessing="true"
             android:process=":game"
+            android:resizeableActivity="false"
+            android:screenOrientation="sensorLandscape"
             android:theme="@style/AppThemePlayerActivity"
-            tools:targetApi="r" />
+            tools:targetApi="r">
+            <property
+                android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"
+                android:value="true" />
+        </activity>
 
         <!-- Upstream layout editor & settings activities share :game process with SettingsManager -->
         <activity
